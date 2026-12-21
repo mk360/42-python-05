@@ -23,7 +23,12 @@ class DataProcessor(ABC):
         return (-1, "")
 
 
-class TextProcessor(DataProcessor):    
+class TextProcessor(DataProcessor):
+    def __init__(self) -> None:
+        super().__init__()
+        self._data = []
+        self._output_count = 0
+ 
     def validate(self, data: typing.Any) -> bool:
         if isinstance(data, list):
             items = typing.cast(list[object], data)
@@ -36,6 +41,8 @@ class TextProcessor(DataProcessor):
 
 
     def ingest(self, data: str | list[str]) -> None:
+        if not self.validate(data):
+            raise ValueError
         if isinstance(data, list):
             i = 0
             while i < len(data):
@@ -46,6 +53,11 @@ class TextProcessor(DataProcessor):
 
 
 class NumericProcessor(DataProcessor):
+    def __init__(self) -> None:
+        super().__init__()
+        self._data = []
+        self._output_count = 0
+
     def validate(self, data: typing.Any) -> bool:
         if isinstance(data, list):
             items = typing.cast(list[object], data)
@@ -62,6 +74,8 @@ class NumericProcessor(DataProcessor):
 
 
     def ingest(self, data: float | int | list[float] | list[int]) -> None:
+        if not self.validate(data):
+            raise ValueError
         if isinstance(data, list):
             i = 0
             while i < len(data):
@@ -72,6 +86,12 @@ class NumericProcessor(DataProcessor):
 
 
 class LogProcessor(DataProcessor):
+    def __init__(self) -> None:
+        super().__init__()
+        self._data = []
+        self._output_count = 0
+
+
     def validate(self, data: typing.Any) -> bool:
         if isinstance(data, list):
             items = typing.cast(list[object], data)
@@ -94,6 +114,8 @@ class LogProcessor(DataProcessor):
         # subject isn't clear whether i should append
         # keys AND values or just the values,
         # so i'll append both
+        if not self.validate(data):
+            raise ValueError
         if isinstance(data, list):
             i = 0
             while i < len(data):
@@ -140,10 +162,16 @@ if __name__ == "__main__":
     print(f"Log processor test 4: {lp4}")
     try:
         tp.ingest(42)
+    except Exception:
+        print("Encountered a failed ingest attempt.")
+    try:
         lp.ingest(42)
+    except Exception:
+        print("Encountered a failed ingest attempt.")
+    try:
         np.ingest("bonjour")
     except Exception:
-        print("Encountered many failed ingest attempts.")
+        print("Encountered a failed ingest attempt.")
     np.ingest([2, 5, 6, 12.23])
     item = np.output()
     while item[0] != -1:
@@ -160,7 +188,7 @@ if __name__ == "__main__":
         "main_character": "narmaya"
     })
     lp.ingest(dict_dummy)
-    item = tp.output()
+    item = lp.output()
     while item[0] != -1:
         print(f"Item #{item[0]}: {item[1]}")
         item = lp.output()
