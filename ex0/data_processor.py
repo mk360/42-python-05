@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 import typing
 
+
 class DataProcessor(ABC):
     _output_count = 0
     _data: list[str] = []
@@ -13,11 +14,10 @@ class DataProcessor(ABC):
     def ingest(self, data: typing.Any) -> None:
         pass
 
-    
     def output(self) -> tuple[int, str]:
         if len(self._data):
             obtained_item = (self._output_count,
-                            self._data.pop(0))
+                             self._data.pop(0))
             self._output_count += 1
             return obtained_item
         return (-1, "")
@@ -28,7 +28,7 @@ class TextProcessor(DataProcessor):
         super().__init__()
         self._data = []
         self._output_count = 0
- 
+
     def validate(self, data: typing.Any) -> bool:
         if isinstance(data, list):
             items = typing.cast(list[object], data)
@@ -38,7 +38,6 @@ class TextProcessor(DataProcessor):
             return True
         else:
             return isinstance(data, str)
-
 
     def ingest(self, data: str | list[str]) -> None:
         if not self.validate(data):
@@ -72,7 +71,6 @@ class NumericProcessor(DataProcessor):
             is_float = isinstance(data, float)
             return is_int or is_float
 
-
     def ingest(self, data: float | int | list[float] | list[int]) -> None:
         if not self.validate(data):
             raise ValueError
@@ -90,7 +88,6 @@ class LogProcessor(DataProcessor):
         super().__init__()
         self._data = []
         self._output_count = 0
-
 
     def validate(self, data: typing.Any) -> bool:
         if isinstance(data, list):
@@ -129,6 +126,7 @@ class LogProcessor(DataProcessor):
             for key in current_dict.keys():
                 self._data.append(key)
                 self._data.append(str(current_dict[key]))
+
 
 if __name__ == "__main__":
     lp = LogProcessor()
@@ -192,4 +190,3 @@ if __name__ == "__main__":
     while item[0] != -1:
         print(f"Item #{item[0]}: {item[1]}")
         item = lp.output()
-
